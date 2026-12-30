@@ -29,6 +29,14 @@ df <- read.csv(projects_path, stringsAsFactors = FALSE)
 
 meta <- list()
 
+# Values from the last successful run, kept when GitHub cannot be reached
+meta_path <- "_data/projects_meta.json"
+old_meta <- if (file.exists(meta_path)) jsonlite::fromJSON(meta_path, simplifyVector = FALSE) else list()
+old_value <- function(id, field) {
+  for (m in old_meta) if (identical(m$id, id) && is.character(m[[field]])) return(m[[field]])
+  NA
+}
+
 for (i in seq_len(nrow(df))) {
   row <- df[i,]
   id <- row$id
@@ -41,6 +49,7 @@ for (i in seq_len(nrow(df))) {
   release_date <- NA
   url_rel <- sprintf("https://api.github.com/repos/%s/%s/releases/latest", owner, repo)
   r_rel <- safe_get(url_rel)
+  if (!r_rel$status %in% c(200, 404)) message(sprintf("WARNING: release lookup for %s returned HTTP %s", id, r_rel$status))
   if (r_rel$status == 200) {
     j <- jsonlite::fromJSON(r_rel$content)
     release_date <- j$published_at
@@ -59,11 +68,16 @@ for (i in seq_len(nrow(df))) {
     }
   }
 
-  # Rows with detail_page = FALSE link to their own homepage, so no page is generated
+  if (is.na(release_date) && is.na(commit_date)) {
+    release_date <- old_value(id, "last_release_date")
+    commit_date <- old_value(id, "latest_commit_date")
+  }
+
+  # 3) Project page. Rows with detail_page = FALSE link to their own homepage, so no page is generated
   wants_page <- !identical(toupper(as.character(row$detail_page)), "FALSE")
 
   if (wants_page) {
-  # 3) README (raw)
+  # README (raw)
   readme_md <- NULL
   url_readme <- sprintf("https://api.github.com/repos/%s/%s/readme", owner, repo)
   r_rm <- safe_get(url_readme)
@@ -90,7 +104,12 @@ for (i in seq_len(nrow(df))) {
     ""
   )
   body <- if (!is.null(readme_md)) readme_md else "README not available yet."
-  writeLines(c(front, body), con = file.path("projects", id, "index.md"))
+  page_path <- file.path("projects", id, "index.md")
+  if (is.null(readme_md) && file.exists(page_path)) {
+    message(sprintf("WARNING: README for %s unavailable (HTTP %s); keeping the existing page", id, r_rm$status))
+  } else {
+    writeLines(c(front, body), con = page_path)
+  }
   }
 
   # 5) Build meta record

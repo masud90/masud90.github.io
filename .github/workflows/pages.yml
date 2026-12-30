@@ -41,7 +41,7 @@ jobs:
 
       - name: Enrich project data (GitHub API)
         env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN_READ }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           Rscript scripts/build_projects.R
 
