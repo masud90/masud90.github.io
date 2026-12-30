@@ -26,24 +26,47 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The R steps only refresh software descriptions and release dates.
+      # If any of them fails, the site is published with the copies in the repo.
       - name: Setup R
+        id: setup_r
+        continue-on-error: true
+        timeout-minutes: 10
         uses: r-lib/actions/setup-r@v2
       
       - name: Install system dependencies
+        id: system_deps
+        if: steps.setup_r.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
         run: |
           sudo apt-get update
           sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev pkg-config
 
       - name: Install R packages
+        id: r_packages
+        if: steps.system_deps.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
         run: |
           mkdir -p "${R_LIBS_USER}"
           Rscript -e 'lib <- Sys.getenv("R_LIBS_USER"); dir.create(lib, showWarnings=FALSE, recursive=TRUE); .libPaths(c(lib, .libPaths())); pkgs <- c("jsonlite","httr"); miss <- setdiff(pkgs, rownames(installed.packages(lib.loc=lib))); if (length(miss)) install.packages(miss, repos="https://cloud.r-project.org", lib=lib); for (p in pkgs) {suppressPackageStartupMessages(library(p, character.only=TRUE))}; print(.libPaths()); sessionInfo()'
 
       - name: Enrich project data (GitHub API)
+        id: enrich
+        if: steps.r_packages.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           Rscript scripts/build_projects.R
+
+      - name: Use saved project data if the refresh failed
+        if: steps.enrich.outcome != 'success'
+        run: |
+          git checkout -- _data projects
+          echo "::warning::Project data was not refreshed. Published with the saved copies."
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
