@@ -38,7 +38,6 @@ sass:
   style: compressed
 
 exclude:
-  - old_site/
   - scripts/
   - node_modules/
   - .github/
