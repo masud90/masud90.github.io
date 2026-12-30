@@ -1,0 +1,18 @@
+{%- assign project = include.project -%}
+<li class="project">
+  <h2 class="entry-title"><a href="{% if project.detail_page == "FALSE" %}{{ project.homepage }}{% else %}{{ '/projects/' | append: project.id | append: '/' | relative_url }}{% endif %}">{{ project.title }}</a></h2>
+  <p>{{ project.short_description }}</p>
+  {%- if project.registry_url and project.registry_url != "" %}
+  <p class="published">Published on <a href="{{ project.registry_url }}">{{ project.registry }}</a>.{% if project.install_command and project.install_command != "" %} Install with <code>{{ project.install_command | xml_escape }}</code>{% endif %}</p>
+  {%- endif %}
+  <p class="entry-meta">
+    {{- project.primary_language -}}
+    {%- if project.license and project.license != "" %} · {{ project.license }} license{% endif -%}
+    {%- if include.last_date != "" %} · {{ include.date_label }} {{ include.last_date | date: "%B %Y" }}{% endif -%}
+  </p>
+  <div class="entry-links">
+    <a href="{{ project.repo_url }}">GitHub</a>
+    {%- if project.homepage and project.homepage != "" %}<a href="{{ project.homepage }}">Website</a>{% endif %}
+    {%- if project.citation_recommended and project.citation_recommended != "" %}<details><summary>Cite</summary><p>{{ project.citation_recommended }}</p></details>{% endif %}
+  </div>
+</li>

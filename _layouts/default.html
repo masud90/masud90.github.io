@@ -1,24 +1,14 @@
----
-layout: null
----
 <!DOCTYPE html>
 <html lang="en">
   <head>
     {% include head.html %}
-    <title>{% if page.title %}{{ page.title }} · {% endif %}Masud Rahman</title>
   </head>
-  <body class="theme-default">
+  <body>
     <a class="skip-link" href="#main">Skip to content</a>
-
     {% include header.html %}
-
-    <main id="main" class="container" role="main" tabindex="-1">
-      {% unless page.url == "/" %}{% include breadcrumbs.html %}{% endunless %}
+    <main id="main" class="container" tabindex="-1">
       {{ content }}
     </main>
-
     {% include footer.html %}
-
-    <script defer src="{{ '/assets/js/main.js' | relative_url }}"></script>
   </body>
 </html>

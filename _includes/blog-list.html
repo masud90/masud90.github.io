@@ -1,0 +1,30 @@
+{%- comment -%}
+  Merges posts in _posts/ with external pieces in _data/blog_links.csv, newest first.
+  Optional parameter: limit.
+{%- endcomment -%}
+{%- assign keys = "" -%}
+{%- for p in site.posts -%}{%- capture keys -%}{{ keys }}{{ p.date | date: "%Y-%m-%d" }}|post|{{ forloop.index0 }};{%- endcapture -%}{%- endfor -%}
+{%- for b in site.data.blog_links -%}{%- capture keys -%}{{ keys }}{{ b.date }}|link|{{ forloop.index0 }};{%- endcapture -%}{%- endfor -%}
+{%- assign sorted = keys | split: ";" | sort | reverse -%}
+{%- assign max = include.limit | default: sorted.size -%}
+{%- if sorted.size == 0 -%}<p>No posts yet.</p>{%- else -%}
+<ul class="entries dated">
+  {%- for key in sorted limit: max -%}
+  {%- assign k = key | split: "|" -%}
+  {%- assign i = k[2] | plus: 0 -%}
+  <li class="entry">
+    <time class="entry-date" datetime="{{ k[0] }}">{% if k[0].size == 4 %}{{ k[0] }}{% elsif k[0].size == 7 %}{{ k[0] | append: "-01" | date: "%b %Y" }}{% else %}{{ k[0] | date: "%b %-d, %Y" }}{% endif %}</time>
+    <div class="entry-body">
+      {%- if k[1] == "post" -%}
+      {%- assign p = site.posts[i] -%}
+      <h3 class="entry-title"><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
+      {%- else -%}
+      {%- assign b = site.data.blog_links[i] -%}
+      <h3 class="entry-title"><a href="{{ b.url }}">{{ b.title }}</a></h3>
+      <p class="entry-meta">{{ b.publisher }} (external)</p>
+      {%- endif -%}
+    </div>
+  </li>
+  {%- endfor -%}
+</ul>
+{%- endif -%}

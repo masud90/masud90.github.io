@@ -1,0 +1,34 @@
+{%- assign paper = include.paper -%}
+<li class="entry">
+  <span class="entry-date">{{ paper.publication_date | slice: 0, 4 }}</span>
+  <div class="entry-body">
+    <h3 class="entry-title">{% if paper.full_text_url and paper.full_text_url != "" %}<a href="{{ paper.full_text_url }}">{{ paper.title }}</a>{% else %}{{ paper.title }}{% endif %}</h3>
+    <p class="entry-meta">
+      {%- assign people = paper.authors | split: "; " -%}
+      {%- for person in people -%}
+        {%- assign parts = person | split: ", " -%}
+        {%- if parts.size > 1 -%}{%- if parts[0] == "Rahman" -%}<strong>{{ parts[1] }} {{ parts[0] }}</strong>{%- else -%}{{ parts[1] }} {{ parts[0] }}{%- endif -%}{%- else -%}{{ person }}{%- endif -%}
+        {%- unless forloop.last -%}, {% endunless -%}
+      {%- endfor -%}
+    </p>
+    <p class="entry-meta">
+      {%- if paper.status == "working_paper" -%}Working paper{% if paper.venue and paper.venue != "" %}. {% endif %}{%- endif -%}
+      {%- if paper.venue and paper.venue != "" -%}<em>{{ paper.venue }}</em>{%- endif -%}
+    </p>
+    {%- unless include.compact -%}
+    <div class="entry-links">
+      {%- if paper.doi and paper.doi != "" %}<a href="https://doi.org/{{ paper.doi }}">DOI</a>{% endif %}
+      {%- assign doi_url = "https://doi.org/" | append: paper.doi %}
+      {%- if paper.full_text_url and paper.full_text_url != "" and paper.full_text_url != doi_url %}<a href="{{ paper.full_text_url }}">{% if paper.type == "dataset" %}Data{% else %}Full text{% endif %}</a>{% endif %}
+      {%- if paper.code_url and paper.code_url != "" %}<a href="{{ paper.code_url }}">Code</a>{% endif %}
+      {%- if paper.short_description and paper.short_description != "" %}
+      <details><summary>Summary</summary><p>{{ paper.short_description }}</p></details>
+      {%- endif %}
+      {%- if paper.citation_recommended and paper.citation_recommended != "" %}
+      <details><summary>Cite</summary><p>{{ paper.citation_recommended }}</p>
+      {%- if paper.bibtex and paper.bibtex != "" %}<pre tabindex="0" aria-label="BibTeX"><code>{{ paper.bibtex | xml_escape }}</code></pre>{% endif %}</details>
+      {%- endif %}
+    </div>
+    {%- endunless %}
+  </div>
+</li>

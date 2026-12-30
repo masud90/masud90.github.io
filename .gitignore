@@ -15,3 +15,6 @@ Gemfile.lock
 # R / misc
 .Rhistory
 .Rproj.user/
+
+# Private notes, never committed
+*.local.md
