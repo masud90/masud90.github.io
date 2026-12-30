@@ -30,7 +30,7 @@ main > h1{margin-bottom:1.75rem}
 .site-nav{display:flex;flex-wrap:wrap;gap:0 22px}
 .site-nav a{color:var(--muted);text-decoration:none;padding-block:6px}
 .site-nav a:hover{color:var(--accent)}
-.site-nav a[aria-current="page"]{color:var(--accent);font-weight:600}
+.site-nav a[aria-current="page"]{color:var(--accent);font-weight:700;text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:6px}
 .site-footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.9rem}
 .footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding-block:24px}
 .profile-links{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0}
