@@ -1,5 +1,6 @@
 title: "Masud Rahman"
-description: "Research and analytics portfolio"
+description: "Researcher and statistician with a career in development and humanitarian research: surveys, evaluations, and open-source tools."
+author: "Masud Rahman"
 url: "https://masud90.github.io"
 baseurl: ""
 
@@ -9,11 +10,24 @@ plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
 
-# GA4: set your Measurement ID later
+# GA4 Measurement ID, used by _includes/analytics.html (production builds only)
 google_analytics:
-  id: "G-Q7HK9L14NH"   # GA4 Measurement ID (we’ll keep the classic snippet for simplicity)
+  id: "G-Q7HK9L14NH"
 
-permalink: /:title/
+# Contact form (contact.html). Get a key at https://web3forms.com with the receiving email
+# address. The key is safe to publish; never put the email address itself in this repo.
+contact_form:
+  access_key: ""
+
+# Blog posts in _posts/ publish at /blog/post-title/
+permalink: /blog/:title/
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
 
 collections:
   projects:
@@ -24,8 +38,11 @@ sass:
   style: compressed
 
 exclude:
-  - old_site/
   - scripts/
   - node_modules/
   - .github/
   - README.md
+  - "*.local.md"
+  - Gemfile
+  - Gemfile.lock
+  - vendor/

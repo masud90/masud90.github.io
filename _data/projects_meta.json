@@ -1,7 +1,12 @@
 [
   {
+    "id": "backtickle",
+    "last_release_date": "2026-12-06T13:54:22Z",
+    "latest_commit_date": {}
+  },
+  {
     "id": "convertxlsform",
-    "last_release_date": "2025-07-19T14:50:47Z",
+    "last_release_date": "2026-10-12T12:13:09Z",
     "latest_commit_date": {}
   },
   {

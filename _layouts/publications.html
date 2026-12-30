@@ -1,0 +1,17 @@
+---
+layout: page
+---
+{% assign items = site.data.research | sort: "sort_weight" %}
+{% assign groups = "article:Journal articles;working_paper:Working papers;in_progress:Work in progress;report:Reports and briefs;dataset:Datasets" | split: ";" %}
+{% for g in groups %}
+  {% assign group = g | split: ":" %}
+  {% assign papers = items | where: "type", group[0] %}
+  {% if papers.size > 0 %}
+<section>
+  <h2>{{ group[1] }}</h2>
+  <ul class="entries">
+    {% for paper in papers %}{% include publication.html paper=paper %}{% endfor %}
+  </ul>
+</section>
+  {% endif %}
+{% endfor %}

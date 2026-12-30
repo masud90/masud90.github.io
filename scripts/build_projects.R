@@ -59,6 +59,10 @@ for (i in seq_len(nrow(df))) {
     }
   }
 
+  # Rows with detail_page = FALSE link to their own homepage, so no page is generated
+  wants_page <- !identical(toupper(as.character(row$detail_page)), "FALSE")
+
+  if (wants_page) {
   # 3) README (raw)
   readme_md <- NULL
   url_readme <- sprintf("https://api.github.com/repos/%s/%s/readme", owner, repo)
@@ -87,6 +91,7 @@ for (i in seq_len(nrow(df))) {
   )
   body <- if (!is.null(readme_md)) readme_md else "README not available yet."
   writeLines(c(front, body), con = file.path("projects", id, "index.md"))
+  }
 
   # 5) Build meta record
   meta[[length(meta) + 1]] <- list(

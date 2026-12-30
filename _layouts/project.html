@@ -1,12 +1,8 @@
 ---
-layout: page
+layout: default
 ---
-<article class="project-detail">
-  <header class="page-header">
-    <h1>{{ page.title }}</h1>
-    {% if page.repo_url %}<p class="meta"><a href="{{ page.repo_url }}">GitHub repo</a></p>{% endif %}
-  </header>
-  <section class="page-body">
-    {{ content }}
-  </section>
+<p class="back"><a href="{{ '/open-source/' | relative_url }}">Open Source</a>{% if page.repo_url %} · <a href="{{ page.repo_url }}">GitHub repository</a>{% endif %}</p>
+<article class="prose">
+  {% unless content contains "<h1" %}<h1>{{ page.title }}</h1>{% endunless %}
+  {{ content }}
 </article>

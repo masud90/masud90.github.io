@@ -1,45 +1,20 @@
 ---
 layout: page
-title: Open-Source
-permalink: /open-source/
 ---
-
-{% assign rows = site.data.projects | default: empty %}
-{% assign meta = site.data.projects_meta | default: empty %}
-
-<section class="cards-list" aria-label="Open-source projects">
-{% if rows and rows.size > 0 %}
-  {% assign rows = rows | sort: 'sort_weight' %}
-
-  {% for p in rows %}
-    {% assign ok = true %}
-    {% if p.id == nil or p.title == nil or p.repo_url == nil %}{% assign ok = false %}{% endif %}
-
-    {%- comment -%} Find last date for this id in meta {%- endcomment -%}
-    {% assign last_date = '' %}
-    {% if meta %}
-      {% for m in meta %}
-        {% if m.id == p.id %}
-          {% if m.last_release_date %}
-            {% assign last_date = m.last_release_date %}
-          {% elsif m.latest_commit_date %}
-            {% assign last_date = m.latest_commit_date %}
-          {% endif %}
-          {% break %}
-        {% endif %}
-      {% endfor %}
-    {% endif %}
-
-    {% if ok %}
-      {% include card-project.html project=p last_date=last_date %}
-    {% else %}
-      <article class="card project warn">
-        <h3>Skipped invalid row</h3>
-        <p>Fix the entry in <code>_data/projects.csv</code>.</p>
-      </article>
-    {% endif %}
-  {% endfor %}
-{% else %}
-  <p>No projects yet. Add rows to <code>_data/projects.csv</code>.</p>
-{% endif %}
-</section>
+{% assign rows = site.data.projects | sort: "sort_weight" %}
+<ul class="projects">
+{% for p in rows %}
+  {% assign last_date = "" %}
+  {% assign date_label = "" %}
+  {% assign m = site.data.projects_meta | where: "id", p.id | first %}
+  {% comment %} The R script writes a missing date as {}, so only accept strings that look like dates. {% endcomment %}
+  {% assign release = m.last_release_date | append: "" %}
+  {% assign commit = m.latest_commit_date | append: "" %}
+  {% if release contains "-" %}
+    {% assign last_date = release %}{% assign date_label = "Latest release" %}
+  {% elsif commit contains "-" %}
+    {% assign last_date = commit %}{% assign date_label = "Last updated" %}
+  {% endif %}
+  {% include project.html project=p last_date=last_date date_label=date_label %}
+{% endfor %}
+</ul>
