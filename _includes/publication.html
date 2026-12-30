@@ -21,6 +21,7 @@
       {%- assign doi_url = "https://doi.org/" | append: paper.doi %}
       {%- if paper.full_text_url and paper.full_text_url != "" and paper.full_text_url != doi_url %}<a href="{{ paper.full_text_url }}">{% if paper.type == "dataset" %}Data{% else %}Full text{% endif %}</a>{% endif %}
       {%- if paper.code_url and paper.code_url != "" %}<a href="{{ paper.code_url }}">Code</a>{% endif %}
+      {%- if paper.trial_registry_url and paper.trial_registry_url != "" %}<a href="{{ paper.trial_registry_url }}">AEA RCT Registry</a>{% endif %}
       {%- if paper.short_description and paper.short_description != "" %}
       <details><summary>Summary</summary><p>{{ paper.short_description }}</p></details>
       {%- endif %}

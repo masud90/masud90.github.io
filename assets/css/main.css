@@ -37,7 +37,7 @@ main > h1{margin-bottom:1.75rem}
 
 /* Home */
 .intro{display:grid;grid-template-columns:200px 1fr;gap:40px;align-items:start}
-.portrait{display:block;width:200px;border-radius:4px}
+.portrait{display:block;width:200px;border-radius:50%}
 .intro h1{margin-bottom:.15em}
 .role{color:var(--muted)}
 .section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 24px;margin-bottom:1rem}
