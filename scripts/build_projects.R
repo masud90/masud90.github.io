@@ -37,6 +37,39 @@ old_value <- function(id, field) {
   NA
 }
 
+# Version published on CRAN, SSC or GitHub Releases. NA when the lookup fails.
+published_version <- function(registry, repo, release_tag) {
+  if (identical(registry, "GitHub Releases")) {
+    return(if (is.na(release_tag)) NA else sub("^v", "", release_tag))
+  }
+  if (!registry %in% c("CRAN", "SSC")) return(NA)
+  url <- if (registry == "CRAN") {
+    sprintf("https://cran.r-project.org/web/packages/%s/DESCRIPTION", repo)
+  } else {
+    sprintf("http://fmwww.bc.edu/repec/bocode/%s/%s.ado", substr(repo, 1, 1), repo)
+  }
+  pattern <- if (registry == "CRAN") "^Version:\\s*([0-9][0-9.-]*).*" else "^\\*!\\s*version\\s+([0-9][0-9.]*).*"
+  tryCatch({
+    resp <- httr::GET(url, httr::user_agent("masud90-portfolio-builder"), httr::timeout(20))
+    if (httr::status_code(resp) != 200) stop("HTTP ", httr::status_code(resp))
+    lines <- strsplit(httr::content(resp, as = "text", encoding = "UTF-8"), "\r?\n")[[1]]
+    hit <- grep(pattern, lines, value = TRUE)
+    if (!length(hit)) stop("no version line found")
+    sub(pattern, "\\1", hit[1])
+  }, error = function(e) {
+    message(sprintf("WARNING: %s version lookup for %s failed: %s", registry, repo, conditionMessage(e)))
+    NA
+  })
+}
+
+# READMEs use paths that only work on GitHub. Point images at the raw files and links at the repository.
+absolute_paths <- function(md, raw_base, page_base) {
+  relative <- "(?!https?:|//|/|#|mailto:|data:)(?:\\./)?"
+  md <- gsub(paste0("(<img[^>]*\\ssrc=\")", relative), paste0("\\1", raw_base, "/"), md, perl = TRUE)
+  md <- gsub(paste0("(!\\[[^\\]]*\\]\\()", relative), paste0("\\1", raw_base, "/"), md, perl = TRUE)
+  gsub(paste0("((?<!!)\\[[^\\[\\]]*\\]\\(|\\)\\]\\()", relative, "(?=[A-Za-z0-9_.-]+[)/])"), paste0("\\1", page_base, "/"), md, perl = TRUE)
+}
+
 for (i in seq_len(nrow(df))) {
   row <- df[i,]
   id <- row$id
@@ -47,12 +80,14 @@ for (i in seq_len(nrow(df))) {
 
   # 1) Latest release
   release_date <- NA
+  release_tag <- NA
   url_rel <- sprintf("https://api.github.com/repos/%s/%s/releases/latest", owner, repo)
   r_rel <- safe_get(url_rel)
   if (!r_rel$status %in% c(200, 404)) message(sprintf("WARNING: release lookup for %s returned HTTP %s", id, r_rel$status))
   if (r_rel$status == 200) {
     j <- jsonlite::fromJSON(r_rel$content)
     release_date <- j$published_at
+    release_tag <- j$tag_name
   }
 
   # 2) Fallback: latest commit
@@ -73,6 +108,9 @@ for (i in seq_len(nrow(df))) {
     commit_date <- old_value(id, "latest_commit_date")
   }
 
+  version <- published_version(row$registry, repo, release_tag)
+  if (is.na(version)) version <- old_value(id, "version")
+
   # 3) Project page. Rows with detail_page = FALSE link to their own homepage, so no page is generated
   wants_page <- !identical(toupper(as.character(row$detail_page)), "FALSE")
 
@@ -88,6 +126,7 @@ for (i in seq_len(nrow(df))) {
       r_raw <- httr::GET(download_url, httr::user_agent("masud90-portfolio-builder"))
       if (httr::status_code(r_raw) == 200) {
         readme_md <- httr::content(r_raw, as = "text", encoding = "UTF-8")
+        readme_md <- absolute_paths(readme_md, dirname(download_url), dirname(j$html_url))
       }
     }
   }
@@ -116,7 +155,8 @@ for (i in seq_len(nrow(df))) {
   meta[[length(meta) + 1]] <- list(
     id = id,
     last_release_date = if (!is.na(release_date)) release_date else NULL,
-    latest_commit_date = if (!is.na(commit_date)) commit_date else NULL
+    latest_commit_date = if (!is.na(commit_date)) commit_date else NULL,
+    version = if (!is.na(version)) version else NULL
   )
 }
 
